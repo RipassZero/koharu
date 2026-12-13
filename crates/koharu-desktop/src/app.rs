@@ -505,6 +505,13 @@ impl App {
                     .clipboard(|clipboard| clipboard.get_text())
                     .map(|text| self.screen.insert(text.replace("\r\n", "\n")))
                     .context("the clipboard has no text"),
+                Effect::Process(blocks) => self
+                    .process(
+                        Target::Blocks(blocks),
+                        BTreeSet::from([Stage::Recognize, Stage::Inpaint, Stage::Translate]),
+                        None,
+                    )
+                    .map(drop),
                 Effect::Inpaint {
                     page,
                     layer,

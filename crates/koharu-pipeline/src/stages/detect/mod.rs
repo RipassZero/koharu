@@ -15,6 +15,7 @@ use kurbo::Rect;
 use rayon::prelude::*;
 use serde::{Deserialize, Deserializer, Serialize, de::Error as _};
 
+pub(crate) use self::layers::chars;
 pub use self::model::Detector;
 use super::{Task, key};
 use crate::{PipelineConfig, Stage};

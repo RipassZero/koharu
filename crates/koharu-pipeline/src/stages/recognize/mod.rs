@@ -2,17 +2,21 @@
 //! source's frame, with the glyphs of the page's other blocks there blanked
 //! in the crop's median colour: a frame can reach over a neighbour's
 //! lettering, which would be read as this block's. One call reads every page
-//! the task holds.
+//! the task holds. A block with no lettering style, as the text block tool
+//! draws one over text detection missed, also gets its lettering measured
+//! inside the box as detection measures its own, so its translation is set
+//! in the source's ink and outline.
 
 mod model;
 
 use image::{DynamicImage, GrayImage, Luma, Rgb, RgbImage};
-use koharu_scene::{LayerId, Rect};
+use koharu_ml::koharu_layout_highres::{Kind, Lettering, Mask, Typography};
+use koharu_scene::{Block, LayerId, Rect, Role};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 pub use self::model::Recognizer;
-use super::{Member, Task, action, key, writable};
+use super::{Member, Task, action, detect, key, writable};
 use crate::{PipelineConfig, Stage};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -40,16 +44,27 @@ pub(crate) async fn recognize(task: &Task, config: &PipelineConfig) -> anyhow::R
     if read.is_empty() {
         return Ok(());
     }
-    let (members, crops): (Vec<Member>, Vec<Vec<(LayerId, DynamicImage)>>) =
-        read.into_iter().unzip();
+    let (members, crops): (Vec<Member>, Vec<Vec<Crop>>) = read.into_iter().unzip();
+    let measured: Vec<Vec<(LayerId, Typography)>> = crops
+        .iter()
+        .map(|crops| {
+            crops
+                .iter()
+                .filter_map(|crop| Some((crop.block, crop.typography?)))
+                .collect()
+        })
+        .collect();
     let key = key(Stage::Recognize, config).expect("a recognizer is Koharu's");
     let model = config.recognizer.model;
     let (texts, language) = task
         .inference(&members.iter().collect::<Vec<_>>(), move |models| {
             let recognizer = models.get(&key, |device| model::load(model, device))?;
             let counts: Vec<usize> = crops.iter().map(Vec::len).collect();
-            let (blocks, images): (Vec<LayerId>, Vec<DynamicImage>) =
-                crops.into_iter().flatten().unzip();
+            let (blocks, images): (Vec<LayerId>, Vec<DynamicImage>) = crops
+                .into_iter()
+                .flatten()
+                .map(|crop| (crop.block, crop.image))
+                .unzip();
             let _span = tracing::info_span!("ocr", crops = images.len()).entered();
             let texts = recognizer.inference(&images)?;
             anyhow::ensure!(
@@ -67,7 +82,7 @@ pub(crate) async fn recognize(task: &Task, config: &PipelineConfig) -> anyhow::R
         })
         .await?;
     let name = model.to_string();
-    for (member, texts) in members.iter().zip(texts) {
+    for ((member, texts), measured) in members.iter().zip(texts).zip(measured) {
         let name = name.clone();
         member
             .apply(Stage::Recognize, move |session| {
@@ -77,9 +92,18 @@ pub(crate) async fn recognize(task: &Task, config: &PipelineConfig) -> anyhow::R
                     if writable(&project, block).is_none() {
                         continue;
                     }
+                    let mut source = json!({"content": text, "language": language});
+                    if let Some((_, typography)) = measured.iter().find(|(id, _)| *id == block) {
+                        source["style"] = json!({"chars": detect::chars(Some(typography))});
+                        source["direction"] = json!(if typography.vertical {
+                            "vertical"
+                        } else {
+                            "horizontal"
+                        });
+                    }
                     ops.push(koharu_scene::Op::UpdateLayer {
                         layer: block.into(),
-                        patch: json!({"source": {"content": text, "language": language}}),
+                        patch: json!({"source": source}),
                     });
                     ops.push(koharu_scene::Op::SetAttribute {
                         layer: block.into(),
@@ -95,9 +119,17 @@ pub(crate) async fn recognize(task: &Task, config: &PipelineConfig) -> anyhow::R
     Ok(())
 }
 
+/// A block to read: the scan inside its source's frame, and its lettering's
+/// typography when it had no style to measure it by.
+struct Crop {
+    block: LayerId,
+    image: DynamicImage,
+    typography: Option<Typography>,
+}
+
 /// Each of the page's blocks the task works on, and the scan inside its
 /// source's frame; `None` when there's none.
-fn crops(member: &Member) -> anyhow::Result<Option<Vec<(LayerId, DynamicImage)>>> {
+fn crops(member: &Member) -> anyhow::Result<Option<Vec<Crop>>> {
     let Some((project, scan)) = member.scan()? else {
         return Ok(None);
     };
@@ -115,8 +147,13 @@ fn crops(member: &Member) -> anyhow::Result<Option<Vec<(LayerId, DynamicImage)>>
             })
             .collect()
     };
-    let crops: Vec<(LayerId, DynamicImage)> = member
-        .blocks(&project)
+    let blocks = member.blocks(&project);
+    // The page's pixels, only when a block is to be measured.
+    let page = blocks
+        .iter()
+        .any(|(_, block)| unstyled(block))
+        .then(|| scan.to_rgb8());
+    let crops: Vec<Crop> = blocks
         .into_iter()
         .filter_map(|(id, block)| {
             let rect = Rect::covering(block.source.bounds()?, width, height)?;
@@ -124,10 +161,58 @@ fn crops(member: &Member) -> anyhow::Result<Option<Vec<(LayerId, DynamicImage)>>
                 .crop_imm(rect.x as u32, rect.y as u32, rect.width, rect.height)
                 .to_rgb8();
             blank(&mut crop, rect, id, &masks);
-            Some((id, DynamicImage::ImageRgb8(crop)))
+            let typography = page
+                .as_ref()
+                .filter(|_| unstyled(block))
+                .and_then(|page| measure(block, rect, page));
+            Some(Crop {
+                block: id,
+                image: DynamicImage::ImageRgb8(crop),
+                typography,
+            })
         })
         .collect();
     Ok((!crops.is_empty()).then_some(crops))
+}
+
+/// Whether the block's source has no lettering style, neither size nor ink:
+/// the text block tool draws one so, and detection measures every block it
+/// finds ink in.
+fn unstyled(block: &Block) -> bool {
+    let chars = &block.source.style.chars;
+    chars.size.is_none() && chars.fill.is_none()
+}
+
+/// The typography of the lettering inside `rect`, the block's source box on
+/// `page`, measured as detection measures a lettering whose glyph mask is the
+/// whole box: the ink split inside the box against what's around it finds
+/// the glyphs, as it finds them under a detected mask.
+fn measure(block: &Block, rect: Rect, page: &RgbImage) -> Option<Typography> {
+    let (x, y) = (u32::try_from(rect.x).ok()?, u32::try_from(rect.y).ok()?);
+    let lettering = Lettering {
+        kind: match block.role {
+            Role::Text => Kind::Text,
+            Role::Sfx => Kind::Onomatopoeia,
+        },
+        score: 1.0,
+        bbox: [
+            x as f32,
+            y as f32,
+            (x + rect.width) as f32,
+            (y + rect.height) as f32,
+        ],
+        mask: Mask {
+            x,
+            y,
+            width: rect.width,
+            height: rect.height,
+            pixels: vec![u8::MAX; rect.width as usize * rect.height as usize],
+        },
+        bubble: None,
+        panel: None,
+        room: None,
+    };
+    lettering.typography(page)
 }
 
 /// Blanks in `crop`, the scan over `rect`, the pixels of the other blocks'

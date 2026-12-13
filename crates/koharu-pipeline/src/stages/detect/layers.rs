@@ -296,13 +296,6 @@ fn block(lettering: &Lettering, typography: Option<&Typography>) -> Value {
         (found.vertical, found.tilt)
     });
     let (bounds, transform) = turned(lettering.bbox, tilt);
-    let opaque = |color: [u8; 3]| {
-        let [red, green, blue] = color.map(|channel| f32::from(channel) / 255.0);
-        Rgba([red, green, blue, 1.0])
-    };
-    let fill = typography.and_then(|found| found.ink).map(opaque);
-    let outline = typography.and_then(|found| found.outline);
-    let stroke = outline.map(|outline| opaque(outline.color));
     json!({
         "kind": "block",
         "role": match lettering.kind {
@@ -313,13 +306,24 @@ fn block(lettering: &Lettering, typography: Option<&Typography>) -> Value {
             "frame": {"box": {"bounds": bounds}},
             "direction": if vertical { "vertical" } else { "horizontal" },
             "transform": transform,
-            "style": {"chars": {
-                "size": typography.map(|found| found.size),
-                "fill": fill,
-                "stroke": stroke,
-                "stroke_width": outline.map(|outline| outline.width),
-            }},
+            "style": {"chars": chars(typography)},
         },
+    })
+}
+
+/// A source's character style from its lettering's typography: at its size,
+/// its ink as its fill and its outline as its stroke.
+pub(crate) fn chars(typography: Option<&Typography>) -> Value {
+    let opaque = |color: [u8; 3]| {
+        let [red, green, blue] = color.map(|channel| f32::from(channel) / 255.0);
+        Rgba([red, green, blue, 1.0])
+    };
+    let outline = typography.and_then(|found| found.outline);
+    json!({
+        "size": typography.map(|found| found.size),
+        "fill": typography.and_then(|found| found.ink).map(opaque),
+        "stroke": outline.map(|outline| opaque(outline.color)),
+        "stroke_width": outline.map(|outline| outline.width),
     })
 }
 

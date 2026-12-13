@@ -10,7 +10,8 @@ use crate::{Effect, gesture::Context};
 
 /// The step adding the block: its source's frame and its mask are the box,
 /// and it goes in the balloon under the box's middle, else in the panel, else
-/// on the page. A click adds none.
+/// on the page; then the run that reads, translates, and cleans it up. A
+/// click adds none.
 pub(crate) fn finish(draft: &Draft, cx: &Context) -> anyhow::Result<Vec<Effect>> {
     let (page, size, drawn) = (cx.snapshot.page(), cx.snapshot.size(), draft.rect());
     let Some(rect) =
@@ -38,7 +39,11 @@ pub(crate) fn finish(draft: &Draft, cx: &Context) -> anyhow::Result<Vec<Effect>>
         label: "add_text".to_owned(),
         ops: vec![add, mask],
     };
-    Ok(vec![Effect::Edit(edit), Effect::Selection(vec![id])])
+    Ok(vec![
+        Effect::Edit(edit),
+        Effect::Selection(vec![id]),
+        Effect::Process(vec![id]),
+    ])
 }
 
 /// The topmost unlocked layer of `kind` whose outline holds `at`.

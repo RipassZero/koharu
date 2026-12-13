@@ -1142,7 +1142,7 @@ fn a_remove_stroke_goes_onto_the_selected_cleanup() {
 
 /// A box drawn with the text block tool adds a block in the balloon under it,
 /// else in the panel, else on the page: its source's frame and its mask are
-/// the box. A click adds nothing.
+/// the box, and it asks for its run. A click adds nothing.
 #[test]
 fn a_drawn_box_adds_a_text_block_where_it_lies() {
     let Some(mut fixture) = unscaled_of(
@@ -1176,10 +1176,19 @@ fn a_drawn_box_adds_a_text_block_where_it_lies() {
         ((120.0, 20.0), (160.0, 40.0), None),
     ] {
         let effects = gesture(&mut fixture.canvas, from, to);
+        let processed: Vec<LayerId> = effects
+            .iter()
+            .filter_map(|effect| match effect {
+                Effect::Process(blocks) => Some(blocks.clone()),
+                _ => None,
+            })
+            .flatten()
+            .collect();
         assert_eq!(apply(&mut fixture, effects), ["add_text"]);
         let [id] = fixture.canvas.selection()[..] else {
             panic!("the block selected");
         };
+        assert_eq!(processed, [id]);
         let session = fixture.session.lock();
         let project = session.project();
         let parent = project

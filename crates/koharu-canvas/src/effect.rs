@@ -22,6 +22,10 @@ pub enum Effect {
     Turn(f64),
     /// The colour picked, opaque.
     Color(Rgba),
+    /// Blocks drawn over text detection missed, for the host to read,
+    /// translate, and clean up as one run, as detection's blocks go through
+    /// the pipeline.
+    Process(Vec<LayerId>),
     /// An area to run inpainting on, its pixels and their 8-bit coverage, and
     /// the raster or clean-up the result goes onto.
     Inpaint {
