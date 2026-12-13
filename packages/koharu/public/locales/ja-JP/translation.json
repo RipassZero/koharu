@@ -138,7 +138,6 @@
     "removeLabel": "{{title}}を削除",
     "removeTitle": "シリーズを削除しますか？",
     "search": "検索",
-    "sizes": "{{model}} のサイズ",
     "searchPlaceholder": "シリーズを検索、またはアドレスを貼り付け",
     "searching": "検索中…",
     "seeAll": "すべて表示",
@@ -353,6 +352,7 @@
     "loading": "モデルを読み込み中…",
     "noResults": "この検索に一致するモデルはありません。",
     "search": "モデルを検索",
+    "sizes": "{{model}} のサイズ",
     "title": "モデルを選択",
     "useModel": "{{provider}}の{{model}}を使用"
   },

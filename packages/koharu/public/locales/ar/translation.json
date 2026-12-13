@@ -138,7 +138,6 @@
     "removeLabel": "إزالة {{title}}",
     "removeTitle": "إزالة السلسلة؟",
     "search": "بحث",
-    "sizes": "أحجام {{model}}",
     "searchPlaceholder": "ابحث عن سلسلة، أو الصق عنوانًا",
     "searching": "جارٍ البحث…",
     "seeAll": "عرض الكل",
@@ -353,6 +352,7 @@
     "loading": "جارٍ تحميل النماذج…",
     "noResults": "لا توجد نماذج تطابق هذا البحث.",
     "search": "ابحث عن نماذج",
+    "sizes": "أحجام {{model}}",
     "title": "اختر نموذجًا",
     "useModel": "استخدام {{model}} من {{provider}}"
   },

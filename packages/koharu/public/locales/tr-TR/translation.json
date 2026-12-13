@@ -138,7 +138,6 @@
     "removeLabel": "{{title}} serisini kaldır",
     "removeTitle": "Seri kaldırılsın mı?",
     "search": "Ara",
-    "sizes": "{{model}} boyutları",
     "searchPlaceholder": "Seri arayın veya bir adres yapıştırın",
     "searching": "Aranıyor…",
     "seeAll": "Tümünü gör",
@@ -353,6 +352,7 @@
     "loading": "Modeller yükleniyor…",
     "noResults": "Bu aramayla eşleşen model yok.",
     "search": "Model ara",
+    "sizes": "{{model}} boyutları",
     "title": "Model seç",
     "useModel": "{{provider}} sağlayıcısından {{model}} kullan"
   },

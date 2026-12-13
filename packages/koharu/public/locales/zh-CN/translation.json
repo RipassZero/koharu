@@ -138,7 +138,6 @@
     "removeLabel": "移除{{title}}",
     "removeTitle": "移除系列？",
     "search": "搜索",
-    "sizes": "{{model}} 的尺寸",
     "searchPlaceholder": "搜索系列，或粘贴地址",
     "searching": "正在搜索…",
     "seeAll": "查看全部",
@@ -353,6 +352,7 @@
     "loading": "正在加载模型…",
     "noResults": "没有与此搜索匹配的模型。",
     "search": "搜索模型",
+    "sizes": "{{model}} 的尺寸",
     "title": "选择模型",
     "useModel": "使用 {{provider}} 的 {{model}}"
   },

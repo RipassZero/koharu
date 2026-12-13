@@ -138,7 +138,6 @@
     "removeLabel": "Quitar {{title}}",
     "removeTitle": "¿Quitar la serie?",
     "search": "Buscar",
-    "sizes": "Tamaños de {{model}}",
     "searchPlaceholder": "Busca una serie o pega una dirección",
     "searching": "Buscando…",
     "seeAll": "Ver todo",
@@ -353,6 +352,7 @@
     "loading": "Cargando modelos…",
     "noResults": "Ningún modelo coincide con esta búsqueda.",
     "search": "Buscar modelos",
+    "sizes": "Tamaños de {{model}}",
     "title": "Elegir un modelo",
     "useModel": "Usar {{model}} de {{provider}}"
   },

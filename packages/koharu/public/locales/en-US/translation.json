@@ -138,7 +138,6 @@
     "removeLabel": "Remove {{title}}",
     "removeTitle": "Remove series?",
     "search": "Search",
-    "sizes": "Sizes of {{model}}",
     "searchPlaceholder": "Search series, or paste an address",
     "searching": "Searching…",
     "seeAll": "See all",
@@ -353,6 +352,7 @@
     "loading": "Loading models…",
     "noResults": "No models match this search.",
     "search": "Search models",
+    "sizes": "Sizes of {{model}}",
     "title": "Choose a model",
     "useModel": "Use {{model}} from {{provider}}"
   },

@@ -138,7 +138,6 @@
     "removeLabel": "Gỡ {{title}}",
     "removeTitle": "Gỡ bộ truyện này?",
     "search": "Tìm kiếm",
-    "sizes": "Các kích thước của {{model}}",
     "searchPlaceholder": "Tìm tên truyện hoặc dán đường dẫn",
     "searching": "Đang tìm…",
     "seeAll": "Xem tất cả",
@@ -353,6 +352,7 @@
     "loading": "Đang tải mô hình…",
     "noResults": "Không tìm thấy mô hình phù hợp.",
     "search": "Tìm mô hình",
+    "sizes": "Các kích thước của {{model}}",
     "title": "Chọn mô hình",
     "useModel": "Dùng {{model}} của {{provider}}"
   },
