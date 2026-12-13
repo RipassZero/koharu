@@ -146,10 +146,13 @@ pub struct Local {
     pub languages: Option<&'static [&'static str]>,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+/// One size a model of Koharu's catalog comes in.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, specta::Type)]
 pub struct Quantization {
+    /// What a reference names after its colon.
     pub id: &'static str,
     pub name: &'static str,
+    /// Whether its files are in the store.
     pub downloaded: bool,
 }
 

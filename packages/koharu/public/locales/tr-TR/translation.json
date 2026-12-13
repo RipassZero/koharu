@@ -138,6 +138,7 @@
     "removeLabel": "{{title}} serisini kaldır",
     "removeTitle": "Seri kaldırılsın mı?",
     "search": "Ara",
+    "sizes": "{{model}} boyutları",
     "searchPlaceholder": "Seri arayın veya bir adres yapıştırın",
     "searching": "Aranıyor…",
     "seeAll": "Tümünü gör",
@@ -346,6 +347,8 @@
     "targetLanguage": "Hedef dil"
   },
   "modelPicker": {
+    "defaultSize": "Varsayılan",
+    "downloaded": "İndirildi",
     "empty": "Kullanılabilir model yok.",
     "loading": "Modeller yükleniyor…",
     "noResults": "Bu aramayla eşleşen model yok.",

@@ -1,14 +1,16 @@
 'use client'
 
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { LoaderCircle } from 'lucide-react'
+import { Check, ChevronRight, LoaderCircle } from 'lucide-react'
 import { useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { MenuPanel } from '@/components/controls/MenuPanel'
 import { PickerSearch } from '@/components/controls/PickerSearch'
+import { findModel, sizedReference } from '@/lib/models'
 import { vendorName } from '@/lib/vendors'
 import type { Model } from '@koharu/ipc/protocol'
+import { Button } from '@koharu/ui/components/button'
 import {
   Combobox,
   ComboboxEmpty,
@@ -30,8 +32,9 @@ const LIST_HEIGHT = 288
 
 /** Picks a model by its `vendor/model` reference, from Koharu's own and each vendor's that has a
  * key or a sign-in, as Claude's and Codex's model menus do: a search line, the models under their
- * vendors one row each, the one in use checked, and the keyboard's arrows and Enter. `onBack`
- * gives it a heading that goes back, for a menu it opens inside of. */
+ * vendors one row each, the one in use checked, and the keyboard's arrows and Enter. One of
+ * Koharu's own that comes in several sizes opens a page of them, its default first, as a submenu
+ * does. `onBack` gives it a heading that goes back, for a menu it opens inside of. */
 export function ModelPicker({
   value,
   models,
@@ -50,6 +53,7 @@ export function ModelPicker({
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const list = useRef<{ reveal: (index: number) => void }>(null)
+  const [sizing, setSizing] = useState<Model | null>(null)
   // Each vendor's models together, the vendors in the order they first come.
   const ordered = useMemo(() => {
     const vendors = [...new Set(models.map((model) => model.vendor))]
@@ -62,7 +66,7 @@ export function ModelPicker({
       open
       virtualized
       items={ordered}
-      value={ordered.find((model) => model.reference === value) ?? null}
+      value={findModel(ordered, value)?.model ?? null}
       inputValue={query}
       readOnly={disabled}
       itemToStringLabel={(model) => model.name}
@@ -74,7 +78,11 @@ export function ModelPicker({
         )
       }}
       onInputValueChange={setQuery}
-      onValueChange={(model) => model && onSelect(model.reference)}
+      onValueChange={(model) => {
+        if (!model) return
+        if (model.sizes.length > 1) setSizing(model)
+        else onSelect(model.reference)
+      }}
       onItemHighlighted={(_, { reason, index }) => {
         if (reason === 'keyboard') list.current?.reveal(index)
       }}
@@ -95,10 +103,24 @@ export function ModelPicker({
       </ComboboxEmpty>
       <ComboboxList aria-label={t('modelPicker.title')} className='max-h-none overflow-visible p-0'>
         {/* Anew for each query, so a filtered list starts at its top. */}
-        <ModelList key={query} selected={value} ref={list} />
+        <ModelList key={query} selected={value} ref={list} onSizes={setSizing} />
       </ComboboxList>
     </Combobox>
   )
+  if (sizing) {
+    return (
+      <SizeList
+        model={sizing}
+        selected={value}
+        disabled={disabled}
+        onBack={() => setSizing(null)}
+        onSelect={(reference) => {
+          setSizing(null)
+          onSelect(reference)
+        }}
+      />
+    )
+  }
   return onBack ? (
     <MenuPanel title={t('modelPicker.title')} backDisabled={disabled} onBack={onBack}>
       {body}
@@ -113,9 +135,11 @@ export function ModelPicker({
 function ModelList({
   selected,
   ref,
+  onSizes,
 }: {
   selected: string | null
   ref: Ref<{ reveal: (index: number) => void }>
+  onSizes: (model: Model) => void
 }) {
   const { t } = useTranslation()
   const matches = useComboboxFilteredItems<Model>()
@@ -128,7 +152,8 @@ function ModelList({
       ),
     [matches],
   )
-  const current = rows.findIndex((row) => 'model' in row && row.model.reference === selected)
+  const chosen = findModel(matches, selected)
+  const current = rows.findIndex((row) => 'model' in row && row.model === chosen?.model)
   const viewport = useRef<HTMLDivElement>(null)
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -202,14 +227,82 @@ function ModelList({
               ref={virtualizer.measureElement}
               className='absolute top-0 left-0'
               style={place}
+              // The model in use picked again opens its sizes too, which no change of value says.
+              onClick={() => row.model.sizes.length > 1 && onSizes(row.model)}
             >
               {/* A name has no spaces to wrap at, and a long one differs from its neighbours only
                   at its end, such as a quantization, so it breaks anywhere rather than cut off. */}
               <span className='min-w-0 flex-1 wrap-anywhere'>{row.model.name}</span>
+              {row.model.sizes.length > 1 && (
+                <>
+                  {row.model === chosen?.model && chosen.size && (
+                    <span className='shrink-0 text-[10px] text-muted-foreground'>
+                      {chosen.size.name}
+                    </span>
+                  )}
+                  <ChevronRight className='size-3 shrink-0 text-muted-foreground' />
+                </>
+              )}
             </ComboboxItem>
           )
         })}
       </div>
     </ScrollArea>
+  )
+}
+
+/** The sizes `model` comes in, its default first, each marked when it's downloaded and checked
+ * when it's in use. */
+function SizeList({
+  model,
+  selected,
+  disabled,
+  onBack,
+  onSelect,
+}: {
+  model: Model
+  selected: string | null
+  disabled: boolean
+  onBack: () => void
+  onSelect: (reference: string) => void
+}) {
+  const { t } = useTranslation()
+  const chosen = findModel([model], selected)?.size
+  return (
+    <MenuPanel title={model.name} onBack={onBack}>
+      <div role='listbox' aria-label={t('modelPicker.sizes', { model: model.name })}>
+        {model.sizes.map((size, index) => {
+          const reference = sizedReference(model, size)
+          const inUse = chosen?.id === size.id
+          return (
+            <Button
+              key={size.id}
+              type='button'
+              variant='ghost'
+              role='option'
+              aria-selected={inUse}
+              disabled={disabled}
+              className='h-auto w-full justify-start gap-2 rounded-md px-2 py-1 text-left hover:bg-primary/10'
+              onClick={() => onSelect(reference)}
+            >
+              <span className='min-w-0 flex-1'>
+                <span className='block text-[11px]'>{size.name}</span>
+                {(index === 0 || size.downloaded) && (
+                  <span className='block text-[9px] text-muted-foreground'>
+                    {[
+                      index === 0 && t('modelPicker.defaultSize'),
+                      size.downloaded && t('modelPicker.downloaded'),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                )}
+              </span>
+              {inUse && <Check className='size-3.5 shrink-0 text-primary' />}
+            </Button>
+          )
+        })}
+      </div>
+    </MenuPanel>
   )
 }

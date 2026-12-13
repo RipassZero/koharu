@@ -138,6 +138,7 @@
     "removeLabel": "{{title}}を削除",
     "removeTitle": "シリーズを削除しますか？",
     "search": "検索",
+    "sizes": "{{model}} のサイズ",
     "searchPlaceholder": "シリーズを検索、またはアドレスを貼り付け",
     "searching": "検索中…",
     "seeAll": "すべて表示",
@@ -346,6 +347,8 @@
     "targetLanguage": "対象言語"
   },
   "modelPicker": {
+    "defaultSize": "既定",
+    "downloaded": "ダウンロード済み",
     "empty": "利用できるモデルがありません。",
     "loading": "モデルを読み込み中…",
     "noResults": "この検索に一致するモデルはありません。",

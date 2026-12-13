@@ -53,6 +53,9 @@ pub struct Model {
     pub images: bool,
     /// Whether it calls tools, as the agent needs.
     pub tools: bool,
+    /// The sizes one of Koharu's own comes in, its default first, which a
+    /// reference names after a colon; none for a hosted model.
+    pub sizes: Vec<Quantization>,
 }
 
 impl From<&ModelSpec> for Model {
@@ -63,6 +66,7 @@ impl From<&ModelSpec> for Model {
             vendor: spec.provider.vendor().to_string(),
             images: spec.input.image,
             tools: spec.tools,
+            sizes: local(spec).map_or_else(Vec::new, |local| local.quantizations),
         }
     }
 }

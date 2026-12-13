@@ -760,6 +760,11 @@ export type Model = {
   images: boolean
   /**  Whether it calls tools, as the agent needs. */
   tools: boolean
+  /**
+   *  The sizes one of Koharu's own comes in, its default first, which a
+   *  reference names after a colon; none for a hosted model.
+   */
+  sizes: Quantization[]
 }
 
 /**  What `add_layer` takes, with every default a new layer gets. */
@@ -1057,6 +1062,15 @@ export type Projection = [number, number, number][]
  *  `base_url`. Keyed by rig's vendor name.
  */
 export type Providers = { [key in string]: Endpoint }
+
+/**  One size a model of Koharu's catalog comes in. */
+export type Quantization = {
+  /**  What a reference names after its colon. */
+  id: string
+  name: string
+  /**  Whether its files are in the store. */
+  downloaded: boolean
+}
 
 export type Query =
   /**

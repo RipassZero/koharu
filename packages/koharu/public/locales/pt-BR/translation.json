@@ -138,6 +138,7 @@
     "removeLabel": "Remover {{title}}",
     "removeTitle": "Remover série?",
     "search": "Pesquisar",
+    "sizes": "Tamanhos de {{model}}",
     "searchPlaceholder": "Pesquise uma série ou cole um endereço",
     "searching": "Pesquisando…",
     "seeAll": "Ver tudo",
@@ -346,6 +347,8 @@
     "targetLanguage": "Idioma de destino"
   },
   "modelPicker": {
+    "defaultSize": "Padrão",
+    "downloaded": "Baixado",
     "empty": "Nenhum modelo disponível.",
     "loading": "Carregando modelos…",
     "noResults": "Nenhum modelo corresponde à busca.",

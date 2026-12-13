@@ -138,6 +138,7 @@
     "removeLabel": "{{title}} 제거",
     "removeTitle": "시리즈를 제거할까요?",
     "search": "검색",
+    "sizes": "{{model}} 크기",
     "searchPlaceholder": "시리즈를 검색하거나 주소를 붙여 넣으세요",
     "searching": "검색 중…",
     "seeAll": "모두 보기",
@@ -346,6 +347,8 @@
     "targetLanguage": "대상 언어"
   },
   "modelPicker": {
+    "defaultSize": "기본값",
+    "downloaded": "다운로드됨",
     "empty": "사용 가능한 모델이 없습니다.",
     "loading": "모델 불러오는 중…",
     "noResults": "검색과 일치하는 모델이 없습니다.",

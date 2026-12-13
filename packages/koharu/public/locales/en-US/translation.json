@@ -138,6 +138,7 @@
     "removeLabel": "Remove {{title}}",
     "removeTitle": "Remove series?",
     "search": "Search",
+    "sizes": "Sizes of {{model}}",
     "searchPlaceholder": "Search series, or paste an address",
     "searching": "Searching…",
     "seeAll": "See all",
@@ -346,6 +347,8 @@
     "targetLanguage": "Target language"
   },
   "modelPicker": {
+    "defaultSize": "Default",
+    "downloaded": "Downloaded",
     "empty": "No models are available.",
     "loading": "Loading models…",
     "noResults": "No models match this search.",

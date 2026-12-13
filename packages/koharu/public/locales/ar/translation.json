@@ -138,6 +138,7 @@
     "removeLabel": "إزالة {{title}}",
     "removeTitle": "إزالة السلسلة؟",
     "search": "بحث",
+    "sizes": "أحجام {{model}}",
     "searchPlaceholder": "ابحث عن سلسلة، أو الصق عنوانًا",
     "searching": "جارٍ البحث…",
     "seeAll": "عرض الكل",
@@ -346,6 +347,8 @@
     "targetLanguage": "اللغة المستهدفة"
   },
   "modelPicker": {
+    "defaultSize": "الافتراضي",
+    "downloaded": "تم التنزيل",
     "empty": "لا توجد نماذج متاحة.",
     "loading": "جارٍ تحميل النماذج…",
     "noResults": "لا توجد نماذج تطابق هذا البحث.",

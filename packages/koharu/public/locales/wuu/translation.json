@@ -138,6 +138,7 @@
     "removeLabel": "拿{{title}}拿脱",
     "removeTitle": "拿系列拿脱？",
     "search": "搜",
+    "sizes": "{{model}} 个尺寸",
     "searchPlaceholder": "搜系列，或者贴进地址",
     "searching": "勒搜…",
     "seeAll": "统统看",
@@ -346,6 +347,8 @@
     "targetLanguage": "目标语言"
   },
   "modelPicker": {
+    "defaultSize": "默认",
+    "downloaded": "已下载",
     "empty": "呒没可用个模型。",
     "loading": "来勒加载模型…",
     "noResults": "寻弗着符合条件个模型。",

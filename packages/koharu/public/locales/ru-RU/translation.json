@@ -138,6 +138,7 @@
     "removeLabel": "Убрать {{title}}",
     "removeTitle": "Убрать серию?",
     "search": "Поиск",
+    "sizes": "Размеры {{model}}",
     "searchPlaceholder": "Найдите серию или вставьте адрес",
     "searching": "Поиск…",
     "seeAll": "Показать все",
@@ -346,6 +347,8 @@
     "targetLanguage": "Язык перевода"
   },
   "modelPicker": {
+    "defaultSize": "По умолчанию",
+    "downloaded": "Загружено",
     "empty": "Нет доступных моделей.",
     "loading": "Загрузка моделей…",
     "noResults": "Нет моделей, соответствующих поиску.",

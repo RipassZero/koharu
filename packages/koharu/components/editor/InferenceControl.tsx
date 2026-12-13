@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { MenuPanel } from '@/components/controls/MenuPanel'
 import { ModelPicker } from '@/components/controls/ModelPicker'
 import { OutputPicker } from '@/components/controls/OutputPicker'
-import { modelName, vendorOf } from '@/lib/models'
+import { findModel, modelName, vendorOf } from '@/lib/models'
 import { send, useModels, usePreferences, useSavePreferences } from '@/lib/queries'
 import { pipelineStages, useKoharuStore, type PipelineScope } from '@/lib/store'
 import { languageName } from '@/lib/translation'
@@ -345,7 +345,7 @@ function SelectorOption<Value extends string>({
 
 /** The models to pick from, with the one the preferences hold first when the list lacks it. */
 function availableModels(selected: string | null, models: Model[]): Model[] {
-  if (!selected || models.some((model) => model.reference === selected)) return models
+  if (!selected || findModel(models, selected)) return models
   return [
     {
       reference: selected,
@@ -353,6 +353,7 @@ function availableModels(selected: string | null, models: Model[]): Model[] {
       vendor: vendorOf(selected),
       images: false,
       tools: false,
+      sizes: [],
     },
     ...models,
   ]
